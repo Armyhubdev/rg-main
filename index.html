@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>RG MODS KEY PAGE</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body { background: #000; color: #00ff00; font-family: sans-serif; text-align: center; padding: 20px; }
+        .box { border: 2px solid #00ff00; padding: 20px; border-radius: 10px; margin-top: 50px; }
+        .key { font-size: 22px; font-weight: bold; color: #fff; background: #222; padding: 10px; margin: 15px 0; display: block; }
+        button { background: #00ff00; color: #000; border: none; padding: 10px 20px; font-weight: bold; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h2>LINK COMPLETED!</h2>
+        <p>Your 12-Hour Key is:</p>
+        <span id="keyDisplay" class="key">GENERATING...</span>
+        <button onclick="copyKey()">COPY KEY</button>
+    </div>
+
+    <script>
+        const FIREBASE_URL = "https://rg-mods-key-default-rtdb.firebaseio.com/keys.json";
+
+        function generateKey() {
+            const chars = "ABCDEF1234567890";
+            let randomPart = "";
+            for (let i = 0; i < 4; i++) {
+                randomPart += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            const finalKey = "RG-MODS-" + randomPart + "-12-H";
+            
+            // 12 hours from now in milliseconds
+            const expiryTime = new Date().getTime() + (12 * 60 * 60 * 1000);
+
+            const data = {
+                key: finalKey,
+                expiry: expiryTime,
+                status: "active"
+            };
+
+            fetch(FIREBASE_URL, {
+                method: "POST",
+                body: JSON.stringify(data)
+            }).then(() => {
+                document.getElementById("keyDisplay").innerText = finalKey;
+            });
+        }
+
+        function copyKey() {
+            const text = document.getElementById("keyDisplay").innerText;
+            navigator.clipboard.writeText(text);
+            alert("Key Copied! Now open your Game.");
+        }
+
+        window.onload = generateKey;
+    </script>
+</body>
+</html>
